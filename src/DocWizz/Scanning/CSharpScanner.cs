@@ -314,6 +314,11 @@ static class CSharpScanner
         ["UnprocessableEntity"] = 422, ["Problem"] = 500,
     };
 
+    // A method-group handler's attributes, return type and body can sit in another file than the Map call; a semantic
+    // model only answers for nodes of its own tree ("Syntax node is not within syntax tree" otherwise).
+    static SemanticModel ModelFor(SemanticModel sm, SyntaxNode n) =>
+        n.SyntaxTree == sm.SyntaxTree ? sm : sm.Compilation.GetSemanticModel(n.SyntaxTree);
+
     // Response status codes (with a type when stated): [ProducesResponseType], .Produces<T>(..)/.ProducesProblem(..) in the
     // fluent chain, a declared Results<Ok<T>, NotFound> return type, and Ok(x)/NotFound()/Results.X/TypedResults.X in the body.
     static List<string>? Responses(SemanticModel sm, SyntaxList<AttributeListSyntax> attributes, SyntaxNode? body,
@@ -324,7 +329,7 @@ static class CSharpScanner
         static int? Code(ExpressionSyntax? e) => e is null ? null
             : e is LiteralExpressionSyntax { Token.Value: int i } ? i
             : System.Text.RegularExpressions.Regex.Match(e.ToString(), @"Status(\d{3})") is { Success: true } m ? int.Parse(m.Groups[1].Value) : null;
-        string Name(TypeSyntax t) => sm.GetTypeInfo(t).Type is { TypeKind: not TypeKind.Error } s ? s.ToDisplayString(TypeFormat) : t.ToString();
+        string Name(TypeSyntax t) => ModelFor(sm, t).GetTypeInfo(t).Type is { TypeKind: not TypeKind.Error } s ? s.ToDisplayString(TypeFormat) : t.ToString();
 
         foreach (var a in attributes.SelectMany(l => l.Attributes).Where(a => AttrName(a) == "ProducesResponseType"))
         {
@@ -358,7 +363,7 @@ static class CSharpScanner
             if (name is null || !ResultCodes.TryGetValue(name, out var code)) continue;
             // The value is Ok(x)'s argument, or the last argument of Created*/Accepted*(location.., x).
             var value = (name == "Ok" || (name.StartsWith("Created") || name.StartsWith("Accepted")) && inv.ArgumentList.Arguments.Count > 1)
-                && inv.ArgumentList.Arguments.LastOrDefault()?.Expression is { } v ? sm.GetTypeInfo(v).Type : null;
+                && inv.ArgumentList.Arguments.LastOrDefault()?.Expression is { } v ? ModelFor(sm, v).GetTypeInfo(v).Type : null;
             Add(code, value is null or { TypeKind: TypeKind.Error } ? null : value.ToDisplayString(TypeFormat));
         }
         return found.Count > 0 ? found.Select(kv => kv.Value is null ? $"{kv.Key}" : $"{kv.Key} {kv.Value}").ToList() : null;
