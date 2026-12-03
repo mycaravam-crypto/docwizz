@@ -314,13 +314,13 @@ static class CSharpScanner
         ["UnprocessableEntity"] = 422, ["Problem"] = 500,
     };
 
-    // Response status codes (with a type when stated): [ProducesResponseType], .Produces<T>(..)/.ProducesProblem(..) in the
-    // fluent chain, a declared Results<Ok<T>, NotFound> return type, and Ok(x)/NotFound()/Results.X/TypedResults.X in the body.
     // A method-group handler's attributes, return type and body can sit in another file than the Map call; a semantic
     // model only answers for nodes of its own tree ("Syntax node is not within syntax tree" otherwise).
     static SemanticModel ModelFor(SemanticModel sm, SyntaxNode n) =>
         n.SyntaxTree == sm.SyntaxTree ? sm : sm.Compilation.GetSemanticModel(n.SyntaxTree);
 
+    // Response status codes (with a type when stated): [ProducesResponseType], .Produces<T>(..)/.ProducesProblem(..) in the
+    // fluent chain, a declared Results<Ok<T>, NotFound> return type, and Ok(x)/NotFound()/Results.X/TypedResults.X in the body.
     static List<string>? Responses(SemanticModel sm, SyntaxList<AttributeListSyntax> attributes, SyntaxNode? body,
         TypeSyntax? declared, IEnumerable<InvocationExpressionSyntax> chain)
     {
