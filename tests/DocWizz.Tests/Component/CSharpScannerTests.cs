@@ -116,6 +116,25 @@ public class CSharpScannerTests
         Assert.DoesNotContain("authorize", nodes["cs:endpoint:POST /login"].Tags!);
     }
 
+    // Regression (erp-connector): a method-group handler declared in another file than its Map call crashed the scan
+    // with "Syntax node is not within syntax tree" when its responses were read with the Map call's semantic model.
+    [Fact]
+    public void Minimal_api_method_group_handler_in_another_file()
+    {
+        var (nodes, edges) = Scan(("Program.cs", """
+            var app = WebApplication.Create();
+            app.MapPost("/drafts", Drafts.Create);
+            """), ("Drafts.cs", """
+            public record Draft(string Name);
+            public static class Drafts
+            {
+                public static IResult Create(Draft draft) => Results.Created("/drafts/1", draft);
+            }
+            """));
+        Assert.Contains(("calls", "cs:endpoint:POST /drafts", "cs:Drafts.Create(Draft)"), edges);
+        Assert.Contains("201 Draft", nodes["cs:endpoint:POST /drafts"].Responses!);
+    }
+
     [Fact]
     public void Controller_actions_are_endpoints_with_binding_sources()
     {
