@@ -38,9 +38,9 @@
   </Target>
   <ItemGroup>
     <PackageReference Include="Markdig" Version="1.6.0" />
-    <PackageReference Include="Microsoft.Playwright" Version="1.65.1" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.65.2" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-    <PackageReference Include="YamlDotNet" Version="18.1.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.1" />
   </ItemGroup>
   <!-- Packing stages scanner-vue (Vue/TS and Java scanners plus their npm ci'd dependencies) and ships it inside the tool,
        so an installed tool needs only Node. Staging on every pack keeps the payload in step with the source, and fails
