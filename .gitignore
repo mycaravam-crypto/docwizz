@@ -13,3 +13,15 @@ docs/.docwizz/workitem-catalog.json
 docs/requirements/area-catalog.md
 docs/requirements/area-catalog.html
 docs/requirements/items/
+
+# Local browser authentication state contains reusable session tokens.
+.auth/
+
+# Imported requirements and generated requirement pages may contain confidential work items.
+docs/.docwizz/requirements.json
+docs/requirements/
+
+# Generated HTML and search indexes can reproduce imported requirement content.
+docs/**/*.html
+docs/search.json
+docs/search.js
